@@ -30,7 +30,7 @@ This repository provides tools and documentation for backing up your n8n automat
 
 1. **Clone the repository**
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/rafaelgildin/n8n_backup.git
    cd n8n_backup
    ```
 
