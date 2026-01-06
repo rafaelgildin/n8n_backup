@@ -1,0 +1,42 @@
+services:
+  n8n-postgres-railway:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: n8n-postgres-railway
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_postgres_railway_data:/home/node/.n8n
+    environment:
+      - N8N_LOG_LEVEL=debug
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=${DB_HOST:-postgres-railway}
+      - DB_POSTGRESDB_PORT=${DB_INTERNAL_PORT:-5432}
+      - DB_POSTGRESDB_USER=${DB_USER:-postgres}
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+      - DB_POSTGRESDB_DATABASE=${DB_NAME:-railway}
+
+  postgres-railway:
+    image: pgvector/pgvector:pg15
+    container_name: postgres-railway
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-railway}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_railway_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  n8n_postgres_railway_data:
+    external: true
+  postgres_railway_data:
+    external: true
